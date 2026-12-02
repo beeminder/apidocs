@@ -235,7 +235,7 @@
                     <a href="#personal-authentication-token" class="toc-h2 toc-link" data-title="Authentication">Personal authentication token</a>
                   </li>
                   <li>
-                    <a href="#client-oauth" class="toc-h2 toc-link" data-title="Authentication">Client OAuth</a>
+                    <a href="#application-oauth" class="toc-h2 toc-link" data-title="Authentication">Application OAuth</a>
                   </li>
               </ul>
           </li>
@@ -457,13 +457,14 @@ visit
 <a href="https://www.beeminder.com/api/v1/auth_token.json"><code>https://www.beeminder.com/api/v1/auth_token.json</code></a>
 to get your personal auth token.
 Append it to API requests you make as an additional GET or POST parameter.</p>
-<h2 id='client-oauth'>Client OAuth</h2>
-<p>This authentication pattern is for clients (applications) accessing the Beeminder API on a user&#39;s behalf.
+<h2 id='application-oauth'>Application OAuth</h2>
+<p>This authentication pattern is for applications accessing the Beeminder API on a user&#39;s behalf.
+The OAuth spec refers to your app as a client and calls your credentials <code>client_id</code> and <code>client_secret</code>.
 Beeminder implements the
 <a href="http://oauth.net/" title="Specifically Oauth2">OAuth</a>
 provider protocol to allow access reasonably securely.</p>
 
-<p>There are four steps to build a client:</p>
+<p>There are four required steps to build an app:</p>
 
 <h3 id="registerapp">1. Register your app</h3>
 
@@ -504,7 +505,7 @@ this if it contains any special characters like question marks or ampersands.</l
 </blockquote>
 <pre class="highlight plaintext"><code>  ?access_token=abc123&amp;username=alice
 </code></pre>
-<p>After the user authorizes your application they&#39;ll be redirected to the <code>redirect_uri</code> that you specified, with two additional parameters,
+<p>After the user authorizes your app they&#39;ll be redirected to the <code>redirect_uri</code> that you specified, with two additional parameters,
 <code>access_token</code> and
 <code>username</code>, in the
 <a href="http://en.wikipedia.org/wiki/Query_string" title="The query string is the parameters that come after the question mark in a URL">query string</a>.</p>
@@ -531,7 +532,7 @@ who just authorized your app.</p>
 
 <h3 id="deauth">5. Optional: De-authorization callback</h3>
 
-<p>If you provide a Post De-Authorization Callback URL when you register your client, we will make a POST to your endpoint when a user removes your app. The POST will include a single parameter, <code>access_token</code> in the body of the request. The value of this parameter will be the token that was de-authorized.</p>
+<p>If you provide a Post De-Authorization Callback URL when you register your app, we will make a POST to your endpoint when a user removes your app. The POST will include two parameters, <code>username</code>, and <code>client_id</code> in the body of the request. <code>client_id</code> is your app&#39;s; <code>username</code> is the deauthorizing user&#39;s Beeminder username. </p>
 
 <h3 id="autofetch">6. Optional: Autofetch callback</h3>
 
@@ -1119,14 +1120,14 @@ Default: false.</li>
 <li><code>initval</code> (number): Initial value for today&#39;s date. Default: 0.</li>
 <li>[<code>secret</code>] (boolean)</li>
 <li>[<code>datapublic</code>] (boolean)</li>
-<li>[<code>datasource</code>] (string): one of {&quot;api&quot;, &quot;ifttt&quot;, &quot;zapier&quot;, or <code>clientname</code>}. Default: none (i.e., &quot;manual&quot;).</li>
+<li>[<code>datasource</code>] (string): one of {&quot;api&quot;, &quot;ifttt&quot;, &quot;zapier&quot;, or <code>appname</code>}. Default: none (i.e., &quot;manual&quot;).</li>
 <li>[<code>dryrun</code>] (boolean). Pass this to test the endpoint without actually creating a goal. Defaults to false.</li>
 <li>[<code>tags</code>] (array). An optional list of tags to add to the new goal. Each tag must be an alphanumeric string.</li>
 </ul>
 
 <p><a href="http://youtu.be/QM9Bynjh2Lk?t=4m14s">Exactly</a> two out of three of <code>goaldate</code>, <code>goalval</code>, and <code>rate</code> are required.</p>
 
-<p>If you pass in your API client&#39;s registered name for the <code>datasource</code>, and your client has a registered <code>autofetch_callback_url</code>, we will POST to your callback when this goal wants new data, as outlined in <a href="#6-optional-autofetch-callback">Client OAuth</a>.</p>
+<p>If you pass in your app&#39;s registered name for the <code>datasource</code>, and your app has a registered <code>autofetch_callback_url</code>, we will POST to your callback when this goal wants new data, as outlined in <a href="#autofetch">Application OAuth</a>.</p>
 <h3 id='returns-5'>Returns</h3>
 <p>The newly created <a href="#goal">Goal</a> object.</p>
 
@@ -1177,10 +1178,10 @@ To change any of {<code>goaldate</code>, <code>goalval</code>, <code>rate</code>
 <li>This is a superset of <code>dial_road</code> (which changes just the last row of this <code>roadall</code>).</li>
 <li>If you change rate units in the same call, the bright red line will be updated first, and rate units second, so make adjustments to the bright red line in terms of the original rate units, or make two separate calls, first updating rate units, then sending your adjusted <code>roadall</code>.</li>
 </ul></li>
-<li>[<code>datasource</code>] (string): one of {&quot;api&quot;, &quot;ifttt&quot;, &quot;zapier&quot;, or <code>clientname</code>}. Default: none.
+<li>[<code>datasource</code>] (string): one of {&quot;api&quot;, &quot;ifttt&quot;, &quot;zapier&quot;, or <code>appname</code>}. Default: none.
 
 <ul>
-<li>If you pass in your API client&#39;s registered name for the <code>datasource</code>, and your client has a registered <code>autofetch_callback_url</code>, we will POST to your callback when this goal wants new data, as outlined in <a href="#6-optional-autofetch-callback">Client OAuth</a>.</li>
+<li>If you pass in your app&#39;s registered name for the <code>datasource</code>, and your app has a registered <code>autofetch_callback_url</code>, we will POST to your callback when this goal wants new data, as outlined in <a href="#autofetch">Application OAuth</a>.</li>
 <li>To unset the datasource, (i.e., return to manual entry) pass in the empty string <code>&quot;&quot;</code>.</li>
 </ul></li>
 <li>[<code>tags</code>] (array). A list of tags for the goal. Each tag must be an alphanumeric string. NOTE: if you pass this parameter, it will replace the existing tags for the goal. If you pass an empty array, or an explicit null value, it will remove all tags from the goal. </li>
@@ -1471,8 +1472,8 @@ A Datapoint belongs to a <a href="#goal">Goal</a>, which has many Datapoints.</p
 <li>[<code>comment</code>] (string)</li>
 <li>[<code>requestid</code>] (string):
 String to uniquely identify this datapoint (scoped to this goal. The same <code>requestid</code> can be used for different goals without being considered a duplicate).
-Clients can use this to verify that Beeminder received a datapoint (important for clients with spotty connectivity).
-Using requestids also means clients can safely resend datapoints without accidentally creating duplicates.
+Apps can use this to verify that Beeminder received a datapoint (important for apps with spotty connectivity).
+Using requestids also means apps can safely resend datapoints without accidentally creating duplicates.
 If <code>requestid</code> is included and the datapoint is identical to the existing datapoint with that requestid then the datapoint will be ignored (the API will return &quot;duplicate datapoint&quot;).
 If <code>requestid</code> is included and the datapoint differs from the existing one with the same requestid then the datapoint will be updated.
 If no datapoint with the requestid exists then the datapoint is simply created.
