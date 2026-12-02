@@ -113,15 +113,16 @@ to get your personal auth token.
 Append it to API requests you make as an additional GET or POST parameter.
 
 
-## Client OAuth
+## Application OAuth
 
 
-This authentication pattern is for clients (applications) accessing the Beeminder API on a user's behalf.
+This authentication pattern is for applications accessing the Beeminder API on a user's behalf.
+The OAuth spec refers to your app as a client and calls your credentials `client_id` and `client_secret`.
 Beeminder implements the
 [OAuth](http://oauth.net/ "Specifically Oauth2")
 provider protocol to allow access reasonably securely.
 
-There are four steps to build a client:
+There are four required steps to build an app:
 
 <h3 id="registerapp">1. Register your app</h3>
 
@@ -163,7 +164,7 @@ this if it contains any special characters like question marks or ampersands.
   ?access_token=abc123&username=alice
 ```
 
-After the user authorizes your application they'll be redirected to the `redirect_uri` that you specified, with two additional parameters,
+After the user authorizes your app they'll be redirected to the `redirect_uri` that you specified, with two additional parameters,
 `access_token` and
 `username`, in the
 [query string](http://en.wikipedia.org/wiki/Query_string "The query string is the parameters that come after the question mark in a URL").
@@ -195,7 +196,7 @@ You can literally use "me" in place of the username for any endpoint and it will
 
 <h3 id="deauth">5. Optional: De-authorization callback</h3>
 
-If you provide a Post De-Authorization Callback URL when you register your client, we will make a POST to your endpoint when a user removes your app. The POST will include a single parameter, `access_token` in the body of the request. The value of this parameter will be the token that was de-authorized.
+If you provide a Post De-Authorization Callback URL when you register your app, we will make a POST to your endpoint when a user removes your app. The POST will include two parameters, `username`, and `client_id` in the body of the request. `client_id` is your app's; `username` is the deauthorizing user's Beeminder username. 
 
 <h3 id="autofetch">6. Optional: Autofetch callback</h3>
 
@@ -762,13 +763,13 @@ Create a new goal for user *u*.
 * `initval` (number): Initial value for today's date. Default: 0.
 * \[`secret`\] (boolean)
 * \[`datapublic`\] (boolean)
-* \[`datasource`\] (string): one of {"api", "ifttt", "zapier", or `clientname`\}. Default: none (i.e., "manual").
+* \[`datasource`\] (string): one of {"api", "ifttt", "zapier", or `appname`\}. Default: none (i.e., "manual").
 * \[`dryrun`\] (boolean). Pass this to test the endpoint without actually creating a goal. Defaults to false.
 * \[`tags`\] (array). An optional list of tags to add to the new goal. Each tag must be an alphanumeric string.
 
 [Exactly](http://youtu.be/QM9Bynjh2Lk?t=4m14s) two out of three of `goaldate`, `goalval`, and `rate` are required.
 
-If you pass in your API client's registered name for the `datasource`, and your client has a registered `autofetch_callback_url`, we will POST to your callback when this goal wants new data, as outlined in [Client OAuth](#6-optional-autofetch-callback ).
+If you pass in your app's registered name for the `datasource`, and your app has a registered `autofetch_callback_url`, we will POST to your callback when this goal wants new data, as outlined in [Application OAuth](#autofetch).
 
 ### Returns
 
@@ -826,8 +827,8 @@ To change any of {`goaldate`, `goalval`, `rate`} use `roadall`.
   * You can also send a `roadall` with dates specified as either a daystamp or date string, e.g., "20170727" or "2017-07-27".
   * This is a superset of `dial_road` (which changes just the last row of this `roadall`).
   * If you change rate units in the same call, the bright red line will be updated first, and rate units second, so make adjustments to the bright red line in terms of the original rate units, or make two separate calls, first updating rate units, then sending your adjusted `roadall`.
-* \[`datasource`\] (string): one of {"api", "ifttt", "zapier", or `clientname`\}. Default: none.
-  * If you pass in your API client's registered name for the `datasource`, and your client has a registered `autofetch_callback_url`, we will POST to your callback when this goal wants new data, as outlined in [Client OAuth](#6-optional-autofetch-callback ).
+* \[`datasource`\] (string): one of {"api", "ifttt", "zapier", or `appname`\}. Default: none.
+  * If you pass in your app's registered name for the `datasource`, and your app has a registered `autofetch_callback_url`, we will POST to your callback when this goal wants new data, as outlined in [Application OAuth](#autofetch).
   * To unset the datasource, (i.e., return to manual entry) pass in the empty string `""`.
 * \[`tags`\] (array). A list of tags for the goal. Each tag must be an alphanumeric string. NOTE: if you pass this parameter, it will replace the existing tags for the goal. If you pass an empty array, or an explicit null value, it will remove all tags from the goal. 
 
@@ -1201,8 +1202,8 @@ Add a new datapoint to user *u*'s goal *g* &mdash; beeminder.com/*u*/*g*.
 * \[`comment`\] (string)
 * \[`requestid`\] (string):
 String to uniquely identify this datapoint (scoped to this goal. The same `requestid` can be used for different goals without being considered a duplicate).
-Clients can use this to verify that Beeminder received a datapoint (important for clients with spotty connectivity).
-Using requestids also means clients can safely resend datapoints without accidentally creating duplicates.
+Apps can use this to verify that Beeminder received a datapoint (important for apps with spotty connectivity).
+Using requestids also means apps can safely resend datapoints without accidentally creating duplicates.
 If `requestid` is included and the datapoint is identical to the existing datapoint with that requestid then the datapoint will be ignored (the API will return "duplicate datapoint").
 If `requestid` is included and the datapoint differs from the existing one with the same requestid then the datapoint will be updated.
 If no datapoint with the requestid exists then the datapoint is simply created.
